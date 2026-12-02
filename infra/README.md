@@ -1,5 +1,9 @@
 # Azure hosting with Terraform
 
+**Legacy live app only.** The course's new dev/prod configuration is in the
+repository root. This folder retains its original resource addresses and local
+state so the existing timer can continue running independently.
+
 These files adopt the existing Focus Studio hosting in the Azure for Students
 subscription. They manage `focus-studio-rg`, its **Free F1 Linux plan**, and the
 Python 3.12 Web App `focus-studio-tate`. The existing GitHub Actions workflow
@@ -21,7 +25,8 @@ in this `infra` folder. Sign in with your Azure for Students account using the n
 login; the university may block device-code login.
 
 ```sh
-az login --tenant 79c742c4-e61c-4fa5-be89-a3cb566a80d1
+az login
+export ARM_SUBSCRIPTION_ID="your-student-subscription-id"
 terraform init
 terraform plan -out=adopt.tfplan
 ```
@@ -51,6 +56,8 @@ subscription. Do not move the resources by changing their location fields.
 All three resources have `prevent_destroy` enabled. There are no Terraform
 automation workflows that apply changes without review. The existing deployment
 identity and GitHub trust configuration stay managed by Azure Deployment Center.
+This protection applies only to the original app; the new root dev/prod
+configuration supports normal teardown as required by the course guide.
 
 For collaboration or automated Terraform deployment, migrate the local state to
 a private, access-controlled remote backend first. Do not pass state between
