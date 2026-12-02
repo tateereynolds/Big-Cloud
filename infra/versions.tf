@@ -10,8 +10,7 @@ terraform {
 }
 
 provider "azurerm" {
-  subscription_id                 = var.subscription_id
-  tenant_id                       = var.tenant_id
+  # Uses ARM_SUBSCRIPTION_ID and the normal Azure sign-in.
   resource_provider_registrations = "none"
 
   features {
