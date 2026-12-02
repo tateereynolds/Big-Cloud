@@ -6,6 +6,11 @@
 *.tfplan.json
 *.tfvars
 *.tfvars.json
+# These two course configuration files contain no secrets and belong in Git.
+!/environments/dev.tfvars
+!/environments/prod.tfvars
+**/terraform.tfstate.d/
+app.zip
 crash.log
 crash.*.log
 override.tf
