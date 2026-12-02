@@ -1,0 +1,44 @@
+name: Check Terraform dev and prod
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.tf'
+      - '.terraform.lock.hcl'
+      - 'environments/**'
+      - 'tests/**'
+      - 'infra/**'
+      - '.github/workflows/terraform-checks.yml'
+  pull_request:
+    paths:
+      - '*.tf'
+      - '.terraform.lock.hcl'
+      - 'environments/**'
+      - 'tests/**'
+      - 'infra/**'
+      - '.github/workflows/terraform-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [dev, prod]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.16.6'
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform workspace new ${{ matrix.environment }}
+      - name: Mocked environment plans (no Azure login or deployment)
+        run: terraform test -filter=tests/${{ matrix.environment }}.tftest.hcl -var-file=environments/${{ matrix.environment }}.tfvars
+      - run: terraform -chdir=infra init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra validate
